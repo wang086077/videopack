@@ -32,7 +32,7 @@ VidVault 是一个在浏览器里运行的工具，可以把任意文件**嵌入
 
 ## 🖥️ 使用方法
 
-**在线使用**（GitHub Pages 开启后）：
+**在线使用**：
 
 ```
 https://wang086077.github.io/videopack/
