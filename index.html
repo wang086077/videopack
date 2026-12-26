@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VidVault — 视频文件嵌入与提取工具</title>
+  <title>VidVault v2 — 视频文件嵌入与提取工具 (VideoPack)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -91,6 +91,10 @@
       .glow-orb { animation: none; }
       * { transition-duration: 0.01ms !important; }
     }
+.box-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -120,7 +124,7 @@
 
   <!-- Preview Modal -->
   <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-slate-700/60">
+    <div class="glass-card rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-700/60">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
         <div class="flex items-center gap-2.5 min-w-0">
           <i data-lucide="file-text" class="w-4 h-4 text-indigo-400 shrink-0"></i>
@@ -131,12 +135,18 @@
         </button>
       </div>
       <div id="preview-modal-body" class="p-5 overflow-auto flex-1 bg-slate-950/60"></div>
-      <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between bg-slate-900/60">
+      <div class="px-5 py-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60">
         <span id="preview-modal-meta" class="text-xs text-slate-400 font-mono"></span>
-        <button id="preview-modal-download" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          下载此文件
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="preview-modal-copy" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            复制文本
+          </button>
+          <button id="preview-modal-download" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            下载此文件
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -147,15 +157,16 @@
     <!-- Header -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/40 ring-1 ring-white/20 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
           <i data-lucide="film" class="w-5 h-5 text-white"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <h1 class="brand-title text-2xl font-bold tracking-tight">VidVault</h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-medium rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">v2.0</span>
             <span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">纯本地零上传</span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-400">无损在视频容器中嵌入任意文件 · 支持 MP4 <code class="text-indigo-300 font-mono">uuid</code> 盒与 AES-256-GCM 加密</p>
+          <p class="text-xs sm:text-sm text-slate-400">无损视频文件容器 · 支持 MP4 <code class="text-indigo-300 font-mono">uuid</code> 盒、Gzip 压缩、AES-256-GCM 加密与 ZIP 导出</p>
         </div>
       </div>
 
@@ -193,7 +204,7 @@
             </button>
           </div>
 
-          <div id="embed-video-drop" class="drop-zone relative border-2 border-dashed border-slate-700/80 rounded-xl p-6 text-center cursor-pointer hover:border-indigo-500/70 hover:bg-slate-900/50 flex-1 flex flex-col items-center justify-center min-h-[210px]">
+          <div id="embed-video-drop" class="drop-zone relative border-2 border-dashed border-slate-700/80 rounded-xl p-6 text-center cursor-pointer hover:border-indigo-500/70 hover:bg-slate-900/50 flex-1 flex flex-col items-center justify-center min-h-[215px]">
             <input id="embed-video-input" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.avi,.flv" class="hidden" />
             <div id="embed-video-empty" class="flex flex-col items-center">
               <div class="w-12 h-12 rounded-xl bg-slate-800/90 flex items-center justify-center mb-3 text-indigo-400">
@@ -203,8 +214,8 @@
               <p class="text-xs text-slate-400">支持 MP4、MOV、WebM、MKV、AVI 等常见格式</p>
             </div>
 
-            <div id="embed-video-loaded" class="hidden w-full text-left space-y-3">
-              <video id="embed-video-preview" controls playsinline class="w-full max-h-44 rounded-lg bg-black object-contain border border-slate-800"></video>
+            <div id="embed-video-loaded" class="hidden w-full text-left space-y-2.5">
+              <video id="embed-video-preview" controls playsinline class="w-full max-h-40 rounded-lg bg-black object-contain border border-slate-800"></video>
               <div class="flex items-center justify-between gap-2 bg-slate-900/90 rounded-lg px-3 py-2 border border-slate-800">
                 <div class="min-w-0">
                   <p id="embed-video-name" class="text-xs font-medium text-slate-100 truncate"></p>
@@ -214,29 +225,48 @@
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>
+              <!-- Existing Payload Warning Banner -->
+              <div id="embed-existing-payload-banner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                  <span id="embed-existing-payload-text" class="truncate">检测到原视频已含隐藏数据</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 shrink-0 cursor-pointer select-none">
+                  <input id="chk-replace-existing" type="checkbox" checked class="accent-amber-400 rounded" />
+                  <span>自动替换旧载荷</span>
+                </label>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Right Column: Payload Files -->
         <div class="lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold flex items-center justify-center">2</span>
-              <h2 class="text-sm font-semibold text-white">添加要嵌入的文件</h2>
+              <h2 class="text-sm font-semibold text-white">添加文件或文件夹</h2>
               <span id="embed-files-count" class="text-xs text-slate-400 font-mono">(0)</span>
             </div>
-            <button id="btn-add-sample-files" type="button" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
-              <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
-              添加示例文件
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-add-folder" type="button" class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-amber-300"></i>
+                选文件夹
+              </button>
+              <button id="btn-add-sample-files" type="button" class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+                <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+                添加示例文件
+              </button>
+            </div>
           </div>
+
+          <input id="embed-folder-input" type="file" webkitdirectory directory multiple class="hidden" />
 
           <div id="embed-files-drop" class="drop-zone border-2 border-dashed border-slate-700/80 rounded-xl p-4 text-center cursor-pointer hover:border-cyan-500/70 hover:bg-slate-900/50 mb-3">
             <input id="embed-files-input" type="file" multiple class="hidden" />
             <div class="flex items-center justify-center gap-2.5 py-1">
               <i data-lucide="upload-cloud" class="w-5 h-5 text-cyan-400"></i>
-              <span class="text-xs sm:text-sm text-slate-200">点击或拖拽任意文件（可多选：文档、压缩包、图片、代码等）</span>
+              <span class="text-xs sm:text-sm text-slate-200">点击或拖拽任意文件 / 文件夹（自动保留目录层级）</span>
             </div>
           </div>
 
@@ -255,9 +285,17 @@
 
       <!-- Step 3: Options & Action -->
       <div class="glass-card rounded-2xl p-5">
-        <div class="flex items-center gap-2 mb-4">
-          <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold flex items-center justify-center">3</span>
-          <h2 class="text-sm font-semibold text-white">封装与加密选项</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold flex items-center justify-center">3</span>
+            <h2 class="text-sm font-semibold text-white">封装、压缩与加密选项</h2>
+          </div>
+          <!-- Compression Toggle -->
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800 hover:border-slate-700 transition">
+            <input id="chk-gzip-compress" type="checkbox" checked class="accent-indigo-500 rounded" />
+            <span>启用 Gzip 压缩载荷</span>
+            <span id="gzip-support-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono">推荐</span>
+          </label>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
@@ -271,28 +309,41 @@
             </select>
           </div>
 
-          <!-- Optional Password -->
+          <!-- Optional Password + Generator + Strength -->
           <div>
-            <label for="embed-password" class="block text-xs font-medium text-slate-300 mb-1.5">AES-256-GCM 密码保护（可选）</label>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="embed-password" class="text-xs font-medium text-slate-300">AES-256-GCM 密码（可选）</label>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-gen-pwd" type="button" class="text-[11px] text-indigo-400 hover:text-indigo-300 transition">随机生成</button>
+                <span class="text-slate-700">|</span>
+                <button id="btn-copy-pwd" type="button" class="text-[11px] text-slate-400 hover:text-slate-200 transition">复制</button>
+              </div>
+            </div>
             <div class="relative">
-              <input id="embed-password" type="password" placeholder="留空则不加密，输入密码隐藏文件名与内容" class="w-full rounded-xl bg-slate-900 border border-slate-700 pl-3 pr-9 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              <input id="embed-password" type="password" placeholder="留空不加密；设密可隐藏文件名" class="w-full rounded-xl bg-slate-900 border border-slate-700 pl-3 pr-9 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
               <button id="btn-toggle-embed-pwd" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200" title="显示/隐藏密码">
                 <i data-lucide="eye" class="w-4 h-4"></i>
               </button>
+            </div>
+            <div id="pwd-strength-wrap" class="hidden mt-1.5 flex items-center gap-2">
+              <div class="flex-1 h-1 rounded-full bg-slate-800 overflow-hidden">
+                <div id="pwd-strength-bar" class="h-full transition-all duration-200" style="width: 0%"></div>
+              </div>
+              <span id="pwd-strength-label" class="text-[10px] font-medium"></span>
             </div>
           </div>
 
           <!-- Optional Hidden Note -->
           <div>
             <label for="embed-note" class="block text-xs font-medium text-slate-300 mb-1.5">附带备注信息（可选）</label>
-            <input id="embed-note" type="text" maxlength="200" placeholder="例如：项目备份 v1.2（加密时一并加密）" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <input id="embed-note" type="text" maxlength="200" placeholder="例如：项目备份 v2.0（加密时一并加密）" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
           </div>
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
           <div class="flex items-center gap-2 text-xs text-slate-400">
             <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-            <span>所有处理均在浏览器内存中完成，不重新编码视频，画质 100% 无损。</span>
+            <span>所有处理均在浏览器内存中完成，零拷贝封装，视频画质 100% 无损。</span>
           </div>
           <button id="btn-run-embed" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 disabled:opacity-45 disabled:cursor-not-allowed transition shrink-0">
             <i data-lucide="lock" class="w-4 h-4"></i>
@@ -309,7 +360,11 @@
               <i data-lucide="check-circle-2" class="w-5 h-5"></i>
             </div>
             <div>
-              <h3 class="text-sm sm:text-base font-semibold text-emerald-200">视频封装完成！</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm sm:text-base font-semibold text-emerald-200">视频封装完成！</h3>
+                <span id="embed-result-elapsed" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-900/80 text-slate-300 border border-slate-700"></span>
+                <span id="embed-result-compress-badge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"></span>
+              </div>
               <p id="embed-result-desc" class="text-xs text-slate-300 mt-0.5"></p>
             </div>
           </div>
@@ -363,7 +418,7 @@
               <i data-lucide="file-search" class="w-5 h-5"></i>
             </div>
             <p class="text-sm font-medium text-slate-200">点击选择或拖拽包含隐藏文件的视频</p>
-            <p class="text-xs text-slate-400 mt-1">采用 O(1) 尾部索引扫描，即使数百 MB 的视频也能瞬间完成检测</p>
+            <p class="text-xs text-slate-400 mt-1">采用 O(1) 尾部索引扫描，兼容 v1.0 / v2.0 压缩与加密格式</p>
           </div>
         </div>
       </div>
@@ -391,6 +446,10 @@
             <div id="extract-info-mode-row" class="hidden flex items-center justify-between py-1.5 border-b border-slate-800/80">
               <span class="text-slate-400">嵌入格式</span>
               <span id="extract-info-mode" class="text-cyan-300 font-mono"></span>
+            </div>
+            <div id="extract-info-flags-row" class="hidden flex items-center justify-between py-1.5 border-b border-slate-800/80">
+              <span class="text-slate-400">特性标记</span>
+              <span id="extract-info-flags" class="text-indigo-300 font-mono"></span>
             </div>
             <div id="extract-info-payload-row" class="hidden flex items-center justify-between py-1.5">
               <span class="text-slate-400">隐藏数据大小</span>
@@ -441,10 +500,16 @@
                   SHA-256 校验通过
                 </span>
               </div>
-              <button id="btn-download-all-extracted" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                全部下载
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-download-zip-extracted" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">
+                  <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+                  打包下载 ZIP
+                </button>
+                <button id="btn-download-all-extracted" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  全部下载
+                </button>
+              </div>
             </div>
 
             <div id="extract-note-box" class="hidden mb-3 px-3.5 py-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-xs text-indigo-200 flex items-start gap-2">
@@ -457,7 +522,7 @@
 
             <div id="extract-files-list" class="space-y-2 overflow-y-auto max-h-72 pr-1 flex-1"></div>
 
-            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+            <div class="mt-3 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-mono">
               <span id="extract-created-at"></span>
               <span id="extract-sha256-short"></span>
             </div>
@@ -474,9 +539,9 @@
           <div>
             <h2 class="text-sm font-semibold text-white flex items-center gap-2">
               <i data-lucide="binary" class="w-4 h-4 text-cyan-400"></i>
-              视频容器结构透视（ISO BMFF / 尾部标记）
+              视频容器结构透视（ISO BMFF / 尾部标记 / Hex 视图）
             </h2>
-            <p class="text-xs text-slate-400 mt-0.5">实时解析当前载入视频的顶层原子盒（Box/Atom）偏移量与隐藏区位置</p>
+            <p class="text-xs text-slate-400 mt-0.5">实时解析顶层原子盒偏移量，点击任意区块可查看前 128 字节十六进制与 ASCII 原始数据</p>
           </div>
           <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 cursor-pointer transition self-start sm:self-auto">
             <i data-lucide="folder-open" class="w-3.5 h-3.5 text-cyan-400"></i>
@@ -489,7 +554,7 @@
           在「嵌入文件」或「提取检测」页载入视频，或点击右上角选择视频，即可查看其二进制容器结构。
         </div>
 
-        <div id="inspect-content" class="hidden space-y-3">
+        <div id="inspect-content" class="hidden space-y-4">
           <div class="flex flex-wrap items-center gap-3 text-xs bg-slate-900/80 px-3.5 py-2.5 rounded-xl border border-slate-800">
             <span class="text-slate-400">文件：<strong id="inspect-filename" class="text-slate-100"></strong></span>
             <span class="text-slate-600">|</span>
@@ -505,11 +570,20 @@
                   <th class="px-3.5 py-2.5 font-medium">区块 / Box 类型</th>
                   <th class="px-3.5 py-2.5 font-medium">起始偏移 (Offset)</th>
                   <th class="px-3.5 py-2.5 font-medium">大小</th>
-                  <th class="px-3.5 py-2.5 font-medium">说明</th>
+                  <th class="px-3.5 py-2.5 font-medium">说明（点击行查看 Hex）</th>
                 </tr>
               </thead>
               <tbody id="inspect-boxes-tbody" class="divide-y divide-slate-800/70 bg-slate-950/40 font-mono"></tbody>
             </table>
+          </div>
+
+          <!-- Hex Dump Viewer -->
+          <div id="inspect-hex-panel" class="hidden rounded-xl border border-slate-800 bg-slate-950/80 overflow-hidden">
+            <div class="flex items-center justify-between px-3.5 py-2 bg-slate-900/90 border-b border-slate-800 text-xs">
+              <span id="inspect-hex-title" class="font-mono text-cyan-300 font-medium">Hex Dump</span>
+              <span class="text-[11px] text-slate-400">展示起始前 128 字节</span>
+            </div>
+            <pre id="inspect-hex-body" class="p-3.5 text-[11px] leading-relaxed font-mono text-slate-300 overflow-x-auto"></pre>
           </div>
         </div>
       </div>
@@ -519,12 +593,12 @@
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <h3 class="text-sm font-semibold text-white flex items-center gap-2">
             <i data-lucide="cpu" class="w-4 h-4 text-indigo-400"></i>
-            实现原理
+            实现原理 (v2.0)
           </h3>
           <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
-            <p><strong class="text-indigo-300">1. MP4 标准 <code class="font-mono">uuid</code> 原子盒：</strong>MP4/MOV 遵循 ISO/IEC 14496-12 标准，由连续的 Box（如 <code class="font-mono">ftyp</code>、<code class="font-mono">moov</code>、<code class="font-mono">mdat</code>）组成。工具将文件打包进带有自定义 16 字节 UUID 的顶层 <code class="font-mono">uuid</code> 盒，所有标准播放器会自动跳过未知的扩展盒，确保 100% 正常播放。</p>
-            <p><strong class="text-cyan-300">2. 通用 EOF 尾部追加：</strong>对于 WebM、MKV、AVI 等格式，数据被结构化地追加到文件末尾，并附带 24 字节魔数尾标（<code class="font-mono">ENDVVLT!</code>），提取时仅需读取文件末尾 24 字节即可定位，无需扫描整个视频。</p>
-            <p><strong class="text-emerald-300">3. 端到端加密与完整性：</strong>设置密码后使用浏览器原生 Web Crypto API（PBKDF2-SHA256 120,000 次迭代 + AES-256-GCM），连同文件清单和文件名一并加密，并附带 SHA-256 摘要校验。</p>
+            <p><strong class="text-indigo-300">1. MP4 标准 <code class="font-mono">uuid</code> 原子盒：</strong>MP4/MOV 遵循 ISO/IEC 14496-12 标准，由连续的 Box（如 <code class="font-mono">ftyp</code>、<code class="font-mono">moov</code>、<code class="font-mono">mdat</code>）组成。工具将文件打包进带有自定义 16 字节 UUID 的顶层 <code class="font-mono">uuid</code> 盒，所有标准播放器会自动跳过未知扩展盒，确保 100% 正常播放。</p>
+            <p><strong class="text-cyan-300">2. Gzip 压缩 + 通用 EOF 追加：</strong>在封装前可先通过浏览器原生 <code class="font-mono">CompressionStream</code> 对文件清单与数据做 Gzip 无损压缩；对于 WebM、MKV、AVI 等格式自动采用结构化 EOF 尾部追加与 24 字节魔数尾标（<code class="font-mono">ENDVVLT!</code>），实现 O(1) 瞬间定位。</p>
+            <p><strong class="text-emerald-300">3. 端到端加密与逐文件校验：</strong>设置密码后使用 Web Crypto API（PBKDF2-SHA256 120,000 次迭代 + AES-256-GCM），连同目录结构、文件名和备注一并加密，提取时自动核验整体与单文件 SHA-256 哈希，并支持零依赖原生打包 ZIP 导出。</p>
           </div>
         </div>
 
@@ -558,7 +632,7 @@
   <script>
     (() => {
       // =========================================================================
-      // CONSTANTS & BINARY FORMAT SPECIFICATION (VidVault v1.0)
+      // CONSTANTS & BINARY FORMAT SPECIFICATION (VidVault v1.0 / v2.0 compatible)
       // =========================================================================
       const START_MAGIC = new Uint8Array([0x56, 0x56, 0x4C, 0x54, 0x30, 0x31, 0x30, 0x30]); // "VVLT0100"
       const END_MAGIC   = new Uint8Array([0x45, 0x4E, 0x44, 0x56, 0x56, 0x4C, 0x54, 0x21]); // "ENDVVLT!"
@@ -566,31 +640,38 @@
         0x56, 0x49, 0x44, 0x56, 0x41, 0x55, 0x4C, 0x54,
         0x2D, 0x56, 0x31, 0x2D, 0x42, 0x4F, 0x58, 0x21
       ]); // "VIDVAULT-V1-BOX!"
-      const FOOTER_SIZE = 24; // 8B payloadTotalSize + 8B boxTotalSize + 8B END_MAGIC
-      const HEADER_SIZE = 8 + 1 + 4 + 16 + 12 + 32 + 8; // 81 bytes
+      const FLAG_ENCRYPTED  = 0x01;
+      const FLAG_COMPRESSED = 0x02;
+      const FOOTER_SIZE = 24;
+      const HEADER_SIZE = 81;
       const PBKDF2_ITERATIONS = 120000;
+      const SUPPORTS_GZIP = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
 
       // =========================================================================
       // STATE
       // =========================================================================
       const state = {
         activeTab: 'embed',
-        embedVideo: null,         // File | Blob (with .name)
+        embedVideo: null,
         embedVideoIsMp4: false,
+        embedVideoExistingScan: null,
         embedVideoUrl: null,
-        embedFiles: [],           // Array<{ id, file, name, size, type }>
-        embedResult: null,        // { blob, filename, mode, origSize, payloadSize, boxSize }
+        embedFiles: [],           // Array<{ id, file, name, path, size, type }>
+        embedResult: null,
 
         extractFile: null,
         extractVideoUrl: null,
-        extractScan: null,        // { found, mode, encrypted, header, payloadStart, boxTotalSize, payloadTotalSize }
-        extractedFiles: [],       // Array<{ id, name, type, size, sha256, blob }>
+        extractScan: null,
+        extractedFiles: [],       // Array<{ id, name, path, type, size, sha256, verified, blob }>
         extractedManifest: null,
         extractedPlainSha256: '',
 
         inspectFile: null,
+        inspectBoxes: [],
         previewModalBlob: null,
-        previewModalName: ''
+        previewModalName: '',
+        previewModalText: null,
+        previewModalObjUrl: null
       };
 
       // =========================================================================
@@ -601,8 +682,7 @@
       const textDecoder = new TextDecoder();
 
       function formatBytes(bytes) {
-        if (!Number.isFinite(bytes) || bytes < 0) return '0 B';
-        if (bytes === 0) return '0 B';
+        if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
         const units = ['B', 'KB', 'MB', 'GB'];
         const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
         const val = bytes / Math.pow(1024, i);
@@ -628,6 +708,28 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      async function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) { /* fallback below */ }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (_) {
+          return false;
+        }
       }
 
       function showToast(message, type = 'info') {
@@ -661,6 +763,24 @@
         return new Uint8Array(hash);
       }
 
+      async function gzipCompress(uint8) {
+        const cs = new CompressionStream('gzip');
+        const writer = cs.writable.getWriter();
+        writer.write(uint8);
+        writer.close();
+        const res = new Response(cs.readable);
+        return new Uint8Array(await res.arrayBuffer());
+      }
+
+      async function gzipDecompress(uint8) {
+        const ds = new DecompressionStream('gzip');
+        const writer = ds.writable.getWriter();
+        writer.write(uint8);
+        writer.close();
+        const res = new Response(ds.readable);
+        return new Uint8Array(await res.arrayBuffer());
+      }
+
       async function deriveAesKey(password, salt, iterations) {
         const keyMaterial = await crypto.subtle.importKey(
           'raw',
@@ -670,12 +790,7 @@
           ['deriveKey']
         );
         return crypto.subtle.deriveKey(
-          {
-            name: 'PBKDF2',
-            salt,
-            iterations,
-            hash: 'SHA-256'
-          },
+          { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
           keyMaterial,
           { name: 'AES-GCM', length: 256 },
           false,
@@ -686,7 +801,6 @@
       async function isMp4Container(blob) {
         if (!blob || blob.size < 12) return false;
         const head = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
-        // Bytes 4..8 should be "ftyp"
         return head[4] === 0x66 && head[5] === 0x74 && head[6] === 0x79 && head[7] === 0x70;
       }
 
@@ -702,11 +816,157 @@
       }
 
       // =========================================================================
+      // PURE-JS ZERO-DEPENDENCY ZIP BUILDER (Store mode + real CRC-32 + UTF-8)
+      // =========================================================================
+      const CRC32_TABLE = (() => {
+        const tbl = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          tbl[i] = c >>> 0;
+        }
+        return tbl;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      async function buildZipBlob(filesArr) {
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const item of filesArr) {
+          const cleanPath = (item.path || item.name || 'file').replace(/^\/+/, '');
+          const nameBytes = textEncoder.encode(cleanPath);
+          const dataBytes = new Uint8Array(await item.blob.arrayBuffer());
+          const fileCrc = crc32(dataBytes);
+          const size = dataBytes.byteLength;
+
+          // Local File Header (30 bytes + name)
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lhv = new DataView(lh.buffer);
+          lhv.setUint32(0, 0x04034b50, true);  // Signature
+          lhv.setUint16(4, 20, true);          // Version needed
+          lhv.setUint16(6, 0x0800, true);      // UTF-8 flag
+          lhv.setUint16(8, 0, true);           // Compression: Store
+          lhv.setUint16(10, 0, true);          // Mod time
+          lhv.setUint16(12, 0, true);          // Mod date
+          lhv.setUint32(14, fileCrc, true);    // CRC-32
+          lhv.setUint32(18, size, true);       // Compressed size
+          lhv.setUint32(22, size, true);       // Uncompressed size
+          lhv.setUint16(26, nameBytes.length, true);
+          lhv.setUint16(28, 0, true);
+          lh.set(nameBytes, 30);
+
+          localParts.push(lh, dataBytes);
+
+          // Central Directory Header (46 bytes + name)
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const chv = new DataView(ch.buffer);
+          chv.setUint32(0, 0x02014b50, true);
+          chv.setUint16(4, 20, true);
+          chv.setUint16(6, 20, true);
+          chv.setUint16(8, 0x0800, true);      // UTF-8 flag
+          chv.setUint16(10, 0, true);
+          chv.setUint16(12, 0, true);
+          chv.setUint16(14, 0, true);
+          chv.setUint32(16, fileCrc, true);
+          chv.setUint32(20, size, true);
+          chv.setUint32(24, size, true);
+          chv.setUint16(28, nameBytes.length, true);
+          chv.setUint16(30, 0, true);
+          chv.setUint16(32, 0, true);
+          chv.setUint16(34, 0, true);
+          chv.setUint16(36, 0, true);
+          chv.setUint32(38, 0, true);
+          chv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+
+          centralParts.push(ch);
+          offset += lh.byteLength + size;
+        }
+
+        const centralSize = centralParts.reduce((s, p) => s + p.byteLength, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, filesArr.length, true);
+        ev.setUint16(10, filesArr.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+      }
+
+      // =========================================================================
+      // PASSWORD HELPERS
+      // =========================================================================
+      function evaluatePasswordStrength(pwd) {
+        if (!pwd) return { score: 0, label: '', color: '' };
+        let score = 0;
+        if (pwd.length >= 6) score += 25;
+        if (pwd.length >= 10) score += 20;
+        if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) score += 20;
+        if (/\d/.test(pwd)) score += 15;
+        if (/[^A-Za-z0-9]/.test(pwd)) score += 20;
+        if (score < 40) return { score: 25, label: '较弱', color: 'bg-rose-500 text-rose-400' };
+        if (score < 65) return { score: 55, label: '中等', color: 'bg-amber-400 text-amber-300' };
+        if (score < 85) return { score: 80, label: '强', color: 'bg-cyan-400 text-cyan-300' };
+        return { score: 100, label: '极强', color: 'bg-emerald-400 text-emerald-300' };
+      }
+
+      function updatePasswordStrengthUI() {
+        const pwd = $('embed-password').value;
+        const wrap = $('pwd-strength-wrap');
+        if (!pwd) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        const res = evaluatePasswordStrength(pwd);
+        const [barColor, textColor] = res.color.split(' ');
+        $('pwd-strength-bar').className = `h-full transition-all duration-200 ${barColor}`;
+        $('pwd-strength-bar').style.width = `${res.score}%`;
+        $('pwd-strength-label').className = `text-[10px] font-medium ${textColor}`;
+        $('pwd-strength-label').textContent = res.label;
+      }
+
+      function generateStrongPassword(len = 16) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-';
+        const rnd = new Uint32Array(len);
+        crypto.getRandomValues(rnd);
+        let out = '';
+        for (let i = 0; i < len; i++) {
+          out += chars[rnd[i] % chars.length];
+        }
+        return out;
+      }
+
+      // =========================================================================
       // CORE ENGINE: PACK / SCAN / UNPACK / INSPECT
       // =========================================================================
       async function buildEmbeddedVideo(videoFile, filesList, options) {
-        const { modeChoice, password, note } = options;
-        const isMp4 = await isMp4Container(videoFile);
+        const t0 = performance.now();
+        const { modeChoice, password, note, useGzip, replaceExisting, existingScan } = options;
+
+        // Strip old payload cleanly if requested
+        let baseVideoBlob = videoFile;
+        if (replaceExisting && existingScan && existingScan.found) {
+          baseVideoBlob = videoFile.slice(0, existingScan.origVideoSize, videoFile.type);
+        }
+
+        const isMp4 = await isMp4Container(baseVideoBlob);
         const actualMode = modeChoice === 'auto'
           ? (isMp4 ? 'mp4_uuid' : 'eof')
           : modeChoice;
@@ -721,6 +981,7 @@
           const hash = toHex(await sha256Bytes(buf));
           fileEntries.push({
             name: item.name,
+            path: item.path || item.name,
             type: item.type || 'application/octet-stream',
             size: buf.byteLength,
             offset: currentOffset,
@@ -731,7 +992,7 @@
         }
 
         const manifestObj = {
-          version: 1,
+          version: 2,
           createdAt: new Date().toISOString(),
           mode: actualMode,
           note: note || '',
@@ -739,7 +1000,7 @@
         };
         const manifestBytes = textEncoder.encode(JSON.stringify(manifestObj));
 
-        // 2. Construct plaintext bundle: [4B manifestLen][manifestBytes][fileData...]
+        // 2. Plaintext bundle: [4B manifestLen][manifestBytes][fileData...]
         const plainTotalLen = 4 + manifestBytes.byteLength + currentOffset;
         const plainBundle = new Uint8Array(plainTotalLen);
         const plainView = new DataView(plainBundle.buffer);
@@ -751,13 +1012,28 @@
           writePos += fb.byteLength;
         }
 
+        // SHA-256 is always computed over the uncompressed plaintext bundle
         const plainHash = await sha256Bytes(plainBundle);
 
-        // 3. Encrypt if password provided
+        // 3. Optional Gzip compression (only keep if it actually saves space!)
+        let workingBytes = plainBundle;
+        let compressed = false;
+        let savedRatio = 0;
+
+        if (useGzip && SUPPORTS_GZIP) {
+          const gz = await gzipCompress(plainBundle);
+          if (gz.byteLength < plainBundle.byteLength) {
+            workingBytes = gz;
+            compressed = true;
+            savedRatio = Math.round((1 - gz.byteLength / plainBundle.byteLength) * 100);
+          }
+        }
+
+        // 4. Optional AES-256-GCM encryption
         const encrypted = Boolean(password && password.length > 0);
         const salt = new Uint8Array(16);
         const iv = new Uint8Array(12);
-        let bodyBytes = plainBundle;
+        let bodyBytes = workingBytes;
         let kdfIterations = 0;
 
         if (encrypted) {
@@ -768,17 +1044,21 @@
           const encryptedBuf = await crypto.subtle.encrypt(
             { name: 'AES-GCM', iv },
             key,
-            plainBundle
+            workingBytes
           );
           bodyBytes = new Uint8Array(encryptedBuf);
         }
 
-        // 4. Construct VidVault Header (81 bytes)
+        // 5. Header (81 bytes)
+        let flags = 0;
+        if (encrypted) flags |= FLAG_ENCRYPTED;
+        if (compressed) flags |= FLAG_COMPRESSED;
+
         const header = new Uint8Array(HEADER_SIZE);
         const headerView = new DataView(header.buffer);
         let p = 0;
         header.set(START_MAGIC, p); p += 8;
-        header[p] = encrypted ? 0x01 : 0x00; p += 1;
+        header[p] = flags; p += 1;
         headerView.setUint32(p, kdfIterations, false); p += 4;
         header.set(salt, p); p += 16;
         header.set(iv, p); p += 12;
@@ -787,7 +1067,7 @@
 
         const payloadTotalSize = HEADER_SIZE + bodyBytes.byteLength + FOOTER_SIZE;
 
-        // 5. Optional MP4 `uuid` box wrapper
+        // 6. Optional MP4 uuid box wrapper
         let mp4BoxHeader = new Uint8Array(0);
         let boxTotalSize = payloadTotalSize;
 
@@ -801,44 +1081,47 @@
             mp4BoxHeader.set(MP4_UUID, 8);
             boxTotalSize = standardSize;
           } else {
-            // 64-bit largesize box
             const largeSize = 16 + 16 + payloadTotalSize;
             mp4BoxHeader = new Uint8Array(32);
             const bv = new DataView(mp4BoxHeader.buffer);
             bv.setUint32(0, 1, false);
-            mp4BoxHeader.set([0x75, 0x75, 0x69, 0x64], 4); // "uuid"
+            mp4BoxHeader.set([0x75, 0x75, 0x69, 0x64], 4);
             bv.setBigUint64(8, BigInt(largeSize), false);
             mp4BoxHeader.set(MP4_UUID, 16);
             boxTotalSize = largeSize;
           }
         }
 
-        // 6. Construct Footer (24 bytes)
+        // 7. Footer (24 bytes)
         const footer = new Uint8Array(FOOTER_SIZE);
         const footerView = new DataView(footer.buffer);
         footerView.setBigUint64(0, BigInt(payloadTotalSize), false);
         footerView.setBigUint64(8, BigInt(boxTotalSize), false);
         footer.set(END_MAGIC, 16);
 
-        // 7. Zero-copy Blob concatenation
-        const outBlob = new Blob([videoFile, mp4BoxHeader, header, bodyBytes, footer], {
+        // 8. Zero-copy Blob concatenation
+        const outBlob = new Blob([baseVideoBlob, mp4BoxHeader, header, bodyBytes, footer], {
           type: videoFile.type || (isMp4 ? 'video/mp4' : 'application/octet-stream')
         });
 
-        const origName = videoFile.name || 'video.mp4';
-        const dotIdx = origName.lastIndexOf('.');
+        const cleanBaseName = (videoFile.name || 'video.mp4').replace(/_vidvault(?=\.[^.]+$|$)/, '');
+        const dotIdx = cleanBaseName.lastIndexOf('.');
         const outName = dotIdx > 0
-          ? `${origName.slice(0, dotIdx)}_vidvault${origName.slice(dotIdx)}`
-          : `${origName}_vidvault.mp4`;
+          ? `${cleanBaseName.slice(0, dotIdx)}_vidvault${cleanBaseName.slice(dotIdx)}`
+          : `${cleanBaseName}_vidvault.mp4`;
 
         return {
           blob: outBlob,
           filename: outName,
           mode: actualMode,
-          origSize: videoFile.size,
+          origSize: baseVideoBlob.size,
+          rawPayloadSize: plainTotalLen,
           payloadSize: bodyBytes.byteLength,
           boxSize: boxTotalSize,
-          encrypted
+          encrypted,
+          compressed,
+          savedRatio,
+          elapsedMs: Math.max(1, Math.round(performance.now() - t0))
         };
       }
 
@@ -872,7 +1155,8 @@
 
         const hv = new DataView(headerBuf.buffer);
         const flags = headerBuf[8];
-        const encrypted = (flags & 0x01) !== 0;
+        const encrypted = (flags & FLAG_ENCRYPTED) !== 0;
+        const compressed = (flags & FLAG_COMPRESSED) !== 0;
         const kdfIterations = hv.getUint32(9, false);
         const salt = headerBuf.slice(13, 29);
         const iv = headerBuf.slice(29, 41);
@@ -889,6 +1173,7 @@
           found: true,
           mode,
           encrypted,
+          compressed,
           kdfIterations,
           salt,
           iv,
@@ -904,12 +1189,10 @@
 
       async function unpackPayload(file, scan, password = '') {
         const bodyBuf = new Uint8Array(await file.slice(scan.bodyStart, scan.bodyStart + scan.bodyLength).arrayBuffer());
-        let plainBundle = bodyBuf;
+        let workingBytes = bodyBuf;
 
         if (scan.encrypted) {
-          if (!password) {
-            throw new Error('PASSWORD_REQUIRED');
-          }
+          if (!password) throw new Error('PASSWORD_REQUIRED');
           try {
             const key = await deriveAesKey(password, scan.salt, scan.kdfIterations || PBKDF2_ITERATIONS);
             const decrypted = await crypto.subtle.decrypt(
@@ -917,13 +1200,18 @@
               key,
               bodyBuf
             );
-            plainBundle = new Uint8Array(decrypted);
-          } catch (err) {
+            workingBytes = new Uint8Array(decrypted);
+          } catch (_) {
             throw new Error('WRONG_PASSWORD');
           }
         }
 
-        // Verify SHA-256 integrity
+        let plainBundle = workingBytes;
+        if (scan.compressed) {
+          if (!SUPPORTS_GZIP) throw new Error('当前浏览器不支持 Gzip 解压');
+          plainBundle = await gzipDecompress(workingBytes);
+        }
+
         const actualHash = await sha256Bytes(plainBundle);
         const integrityOk = bytesEqual(actualHash, scan.plainSha256);
 
@@ -933,17 +1221,26 @@
         const manifest = JSON.parse(manifestJson);
 
         const dataBase = 4 + manifestLen;
-        const extracted = manifest.files.map((entry, idx) => {
+        const extracted = [];
+        for (let idx = 0; idx < manifest.files.length; idx++) {
+          const entry = manifest.files[idx];
           const slice = plainBundle.slice(dataBase + entry.offset, dataBase + entry.offset + entry.size);
-          return {
+          let verified = true;
+          if (entry.sha256) {
+            const fileHash = toHex(await sha256Bytes(slice));
+            verified = fileHash === entry.sha256;
+          }
+          extracted.push({
             id: `ext_${idx}_${Date.now()}`,
             name: entry.name,
+            path: entry.path || entry.name,
             type: entry.type || 'application/octet-stream',
             size: entry.size,
             sha256: entry.sha256 || '',
+            verified,
             blob: new Blob([slice], { type: entry.type || 'application/octet-stream' })
-          };
-        });
+          });
+        }
 
         return {
           manifest,
@@ -977,7 +1274,6 @@
             }
 
             if (size < headerLen || offset + size > file.size) {
-              // Trailing non-box data (e.g. EOF mode)
               boxes.push({
                 type: 'EOF_TAIL',
                 offset,
@@ -1002,7 +1298,6 @@
             offset += size;
           }
         } else {
-          // Non-MP4 container
           const origSize = scan.found ? scan.origVideoSize : file.size;
           boxes.push({
             type: 'MEDIA_STREAM',
@@ -1042,24 +1337,88 @@
         return map[type] || 'ISO BMFF 容器原子盒';
       }
 
+      function formatHexDump(bytes, baseOffset) {
+        const lines = [];
+        for (let i = 0; i < bytes.length; i += 16) {
+          const slice = bytes.slice(i, i + 16);
+          const addr = (baseOffset + i).toString(16).toUpperCase().padStart(8, '0');
+          const hexParts = [];
+          let ascii = '';
+          for (let j = 0; j < 16; j++) {
+            if (j < slice.length) {
+              const b = slice[j];
+              hexParts.push(b.toString(16).toUpperCase().padStart(2, '0'));
+              ascii += (b >= 32 && b <= 126) ? String.fromCharCode(b) : '.';
+            } else {
+              hexParts.push('  ');
+            }
+          }
+          lines.push(`${addr}  ${hexParts.slice(0, 8).join(' ')}  ${hexParts.slice(8).join(' ')}  |${ascii}|`);
+        }
+        return lines.join('\n');
+      }
+
       // =========================================================================
-      // SAMPLE VIDEO & FILE GENERATORS (for instant testing!)
+      // DIRECTORY RECURSIVE DROP HELPER
+      // =========================================================================
+      async function collectDroppedFiles(dataTransfer) {
+        const out = [];
+        const items = dataTransfer.items ? Array.from(dataTransfer.items) : [];
+        const hasEntries = items.some((it) => typeof it.webkitGetAsEntry === 'function');
+
+        if (hasEntries) {
+          async function traverseEntry(entry, prefix) {
+            if (entry.isFile) {
+              await new Promise((resolve) => {
+                entry.file((f) => {
+                  out.push({ file: f, path: prefix ? `${prefix}/${f.name}` : f.name });
+                  resolve();
+                }, () => resolve());
+              });
+            } else if (entry.isDirectory) {
+              const reader = entry.createReader();
+              const readBatch = () => new Promise((resolve) => {
+                reader.readEntries((entries) => resolve(entries || []), () => resolve([]));
+              });
+              let batch = await readBatch();
+              while (batch.length > 0) {
+                for (const child of batch) {
+                  await traverseEntry(child, prefix ? `${prefix}/${entry.name}` : entry.name);
+                }
+                batch = await readBatch();
+              }
+            }
+          }
+
+          for (const it of items) {
+            const entry = it.webkitGetAsEntry();
+            if (entry) await traverseEntry(entry, '');
+          }
+          if (out.length > 0) return out;
+        }
+
+        return Array.from(dataTransfer.files || []).map((f) => ({
+          file: f,
+          path: f.webkitRelativePath || f.name
+        }));
+      }
+
+      // =========================================================================
+      // SAMPLE VIDEO & FILE GENERATORS
       // =========================================================================
       function buildMinimalValidMp4() {
-        // Minimal valid ISO BMFF MP4 structure (ftyp + free + moov placeholder + mdat)
-        // Used as instant fallback if MediaRecorder isn't available
         const ftyp = new Uint8Array([
-          0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, // size=24, "ftyp"
-          0x69, 0x73, 0x6F, 0x6D, 0x00, 0x00, 0x02, 0x00, // "isom", minor=512
-          0x69, 0x73, 0x6F, 0x6D, 0x6D, 0x70, 0x34, 0x31  // "isom", "mp41"
+          0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70,
+          0x69, 0x73, 0x6F, 0x6D, 0x00, 0x00, 0x02, 0x00,
+          0x69, 0x73, 0x6F, 0x6D, 0x6D, 0x70, 0x34, 0x31
         ]);
         const free = new Uint8Array([
-          0x00, 0x00, 0x00, 0x10, 0x66, 0x72, 0x65, 0x65, // size=16, "free"
-          0x56, 0x69, 0x64, 0x56, 0x61, 0x75, 0x6C, 0x74  // "VidVault"
+          0x00, 0x00, 0x00, 0x10, 0x66, 0x72, 0x65, 0x65,
+          0x56, 0x69, 0x64, 0x56, 0x61, 0x75, 0x6C, 0x74
         ]);
         const mdat = new Uint8Array(256);
         new DataView(mdat.buffer).setUint32(0, 256, false);
-        mdat.set([0x6D, 0x64, 0x61, 0x74], 4); // "mdat"
+        mdat.set([0x6D, 0x64, 0x61, 0x74], 4);
         return new File([ftyp, free, mdat], 'sample_demo.mp4', { type: 'video/mp4' });
       }
 
@@ -1071,8 +1430,7 @@
 
         try {
           if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
-            const fallback = buildMinimalValidMp4();
-            await setEmbedVideo(fallback);
+            await setEmbedVideo(buildMinimalValidMp4());
             showToast('已生成示例 MP4 测试容器', 'success');
             return;
           }
@@ -1096,10 +1454,7 @@
           recorder.ondataavailable = (e) => {
             if (e.data && e.data.size > 0) chunks.push(e.data);
           };
-
-          const done = new Promise((resolve) => {
-            recorder.onstop = () => resolve();
-          });
+          const done = new Promise((resolve) => { recorder.onstop = () => resolve(); });
 
           recorder.start();
           const start = performance.now();
@@ -1115,7 +1470,6 @@
               ctx.fillStyle = grad;
               ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-              // Animated wave & ring
               ctx.strokeStyle = 'rgba(99, 102, 241, 0.55)';
               ctx.lineWidth = 3;
               ctx.beginPath();
@@ -1129,17 +1483,13 @@
               ctx.fillStyle = '#e0e7ff';
               ctx.font = 'bold 26px Inter, sans-serif';
               ctx.textAlign = 'center';
-              ctx.fillText('VidVault Demo Video', canvas.width / 2, 122);
+              ctx.fillText('VidVault v2.0 Demo', canvas.width / 2, 122);
               ctx.fillStyle = '#67e8f9';
               ctx.font = '14px monospace';
-              ctx.fillText(`Frame ${(t * 100).toFixed(0)}% · Safe Container Carrier`, canvas.width / 2, 156);
+              ctx.fillText(`Frame ${(t * 100).toFixed(0)}% · Lossless Container`, canvas.width / 2, 156);
 
-              if (t < 1) {
-                requestAnimationFrame(drawFrame);
-              } else {
-                recorder.stop();
-                resolve();
-              }
+              if (t < 1) requestAnimationFrame(drawFrame);
+              else { recorder.stop(); resolve(); }
             }
             requestAnimationFrame(drawFrame);
           });
@@ -1152,9 +1502,8 @@
           const file = new File(chunks, `vidvault_demo.${ext}`, { type: blobType });
           await setEmbedVideo(file);
           showToast(`已生成 1.5 秒可播放测试视频 (${formatBytes(file.size)})`, 'success');
-        } catch (err) {
-          const fallback = buildMinimalValidMp4();
-          await setEmbedVideo(fallback);
+        } catch (_) {
+          await setEmbedVideo(buildMinimalValidMp4());
           showToast('已生成示例 MP4 容器用于测试', 'info');
         } finally {
           btn.disabled = false;
@@ -1166,10 +1515,11 @@
       function addSamplePayloadFiles() {
         const sampleTxt = new File(
           [
-            `VidVault 测试文档\n` +
+            `VidVault v2.0 测试文档\n` +
             `创建时间: ${new Date().toLocaleString('zh-CN')}\n` +
-            `说明: 这是一份嵌入在视频容器中的示例文本文件。\n` +
-            `提取后可在浏览器中直接预览或下载，并验证 SHA-256 哈希完全一致。\n`
+            `特性: 支持目录结构保留、Gzip 压缩、AES-256-GCM 加密与原生 ZIP 打包导出。\n` +
+            `重复文本用于演示 Gzip 压缩效果：\n` +
+            `VidVault Lossless Video File Container · `.repeat(15) + '\n'
           ],
           'secret_note.txt',
           { type: 'text/plain;charset=utf-8' }
@@ -1178,19 +1528,22 @@
         const sampleJson = new File(
           [
             JSON.stringify({
-              project: 'VidVault',
-              encryption: 'AES-256-GCM',
-              kdf: 'PBKDF2-SHA256',
-              losslessVideo: true,
-              message: 'Hello from inside the video container!'
+              project: 'VideoPack / VidVault',
+              version: '2.0.0',
+              compression: 'Gzip (CompressionStream)',
+              encryption: 'AES-256-GCM + PBKDF2-SHA256',
+              exportFormats: ['Single File', 'Native ZIP Archive']
             }, null, 2)
           ],
-          'config_backup.json',
+          'config.json',
           { type: 'application/json' }
         );
 
-        addEmbedFiles([sampleTxt, sampleJson]);
-        showToast('已添加 2 个示例文件（TXT 与 JSON）', 'success');
+        addEmbedFileEntries([
+          { file: sampleTxt, path: 'docs/secret_note.txt' },
+          { file: sampleJson, path: 'config/config.json' }
+        ]);
+        showToast('已添加 2 个带目录结构的示例文件', 'success');
       }
 
       // =========================================================================
@@ -1198,8 +1551,7 @@
       // =========================================================================
       function switchTab(tabName) {
         state.activeTab = tabName;
-        const tabs = ['embed', 'extract', 'inspect'];
-        tabs.forEach((t) => {
+        ['embed', 'extract', 'inspect'].forEach((t) => {
           const btn = $(`tab-btn-${t}`);
           const panel = $(`panel-${t}`);
           const active = t === tabName;
@@ -1222,17 +1574,26 @@
         if (state.embedVideoUrl) URL.revokeObjectURL(state.embedVideoUrl);
         state.embedVideo = file;
         state.embedVideoIsMp4 = await isMp4Container(file);
+        state.embedVideoExistingScan = await scanVideoForPayload(file);
         state.embedVideoUrl = URL.createObjectURL(file);
         state.inspectFile = file;
 
         $('embed-video-empty').classList.add('hidden');
         $('embed-video-loaded').classList.remove('hidden');
-        const videoEl = $('embed-video-preview');
-        videoEl.src = state.embedVideoUrl;
+        $('embed-video-preview').src = state.embedVideoUrl;
 
         $('embed-video-name').textContent = file.name;
-        const detectedLabel = state.embedVideoIsMp4 ? 'ISO BMFF (MP4 · 支持 uuid 盒)' : '通用媒体容器 (EOF 模式)';
+        const detectedLabel = state.embedVideoIsMp4 ? 'ISO BMFF (MP4 · uuid 盒)' : '通用媒体容器 (EOF 模式)';
         $('embed-video-meta').textContent = `${formatBytes(file.size)} · ${detectedLabel}`;
+
+        const existBanner = $('embed-existing-payload-banner');
+        if (state.embedVideoExistingScan && state.embedVideoExistingScan.found) {
+          $('embed-existing-payload-text').textContent = `该视频已含 ${formatBytes(state.embedVideoExistingScan.boxTotalSize)} 隐藏载荷`;
+          existBanner.classList.remove('hidden');
+        } else {
+          existBanner.classList.add('hidden');
+        }
+
         $('embed-result-card').classList.add('hidden');
         updateEmbedButtonState();
       }
@@ -1242,24 +1603,26 @@
         state.embedVideo = null;
         state.embedVideoUrl = null;
         state.embedVideoIsMp4 = false;
+        state.embedVideoExistingScan = null;
         $('embed-video-input').value = '';
         $('embed-video-preview').removeAttribute('src');
         $('embed-video-preview').load();
         $('embed-video-empty').classList.remove('hidden');
         $('embed-video-loaded').classList.add('hidden');
+        $('embed-existing-payload-banner').classList.add('hidden');
         $('embed-result-card').classList.add('hidden');
         updateEmbedButtonState();
       }
 
-      function addEmbedFiles(fileList) {
-        const arr = Array.from(fileList || []);
-        arr.forEach((f) => {
+      function addEmbedFileEntries(entries) {
+        entries.forEach(({ file, path }) => {
           state.embedFiles.push({
             id: `f_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            file: f,
-            name: f.name,
-            size: f.size,
-            type: f.type
+            file,
+            name: file.name,
+            path: path || file.webkitRelativePath || file.name,
+            size: file.size,
+            type: file.type
           });
         });
         renderEmbedFilesList();
@@ -1292,10 +1655,10 @@
           <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-300 flex items-center justify-center shrink-0">
-                <i data-lucide="file" class="w-3.5 h-3.5"></i>
+                <i data-lucide="${item.path.includes('/') ? 'folder-open' : 'file'}" class="w-3.5 h-3.5"></i>
               </div>
               <div class="min-w-0">
-                <p class="text-xs font-medium text-slate-100 truncate">${escapeHtml(item.name)}</p>
+                <p class="text-xs font-medium text-slate-100 truncate" title="${escapeHtml(item.path)}">${escapeHtml(item.path)}</p>
                 <p class="text-[11px] text-slate-400 font-mono">${formatBytes(item.size)}</p>
               </div>
             </div>
@@ -1309,8 +1672,7 @@
       }
 
       function updateEmbedButtonState() {
-        const ready = Boolean(state.embedVideo && state.embedFiles.length > 0);
-        $('btn-run-embed').disabled = !ready;
+        $('btn-run-embed').disabled = !(state.embedVideo && state.embedFiles.length > 0);
       }
 
       async function handleRunEmbed() {
@@ -1321,13 +1683,16 @@
         const btn = $('btn-run-embed');
         const btnText = $('btn-run-embed-text');
         btn.disabled = true;
-        btnText.textContent = '正在封装与计算校验...';
+        btnText.textContent = '正在压缩、加密与封装...';
 
         try {
           const result = await buildEmbeddedVideo(state.embedVideo, state.embedFiles, {
             modeChoice: $('embed-mode-select').value,
             password: $('embed-password').value,
-            note: $('embed-note').value.trim()
+            note: $('embed-note').value.trim(),
+            useGzip: $('chk-gzip-compress').checked,
+            replaceExisting: $('chk-replace-existing').checked,
+            existingScan: state.embedVideoExistingScan
           });
           state.embedResult = result;
           state.inspectFile = new File([result.blob], result.filename, { type: result.blob.type });
@@ -1345,10 +1710,19 @@
           $('embed-stat-video').textContent = formatBytes(result.origSize);
           $('embed-stat-payload').textContent = formatBytes(result.boxSize);
           $('embed-stat-mode').textContent = result.mode === 'mp4_uuid' ? 'MP4 uuid 盒' : '通用 EOF 追加';
-          $('embed-result-desc').textContent = `已将 ${state.embedFiles.length} 个文件${result.encrypted ? '加密' : ''}写入「${result.filename}」，视频画质无损且可正常播放。`;
+          $('embed-result-elapsed').textContent = `耗时 ${result.elapsedMs} ms`;
 
+          const compBadge = $('embed-result-compress-badge');
+          if (result.compressed && result.savedRatio > 0) {
+            compBadge.textContent = `Gzip 节省 ${result.savedRatio}%`;
+            compBadge.classList.remove('hidden');
+          } else {
+            compBadge.classList.add('hidden');
+          }
+
+          $('embed-result-desc').textContent = `已将 ${state.embedFiles.length} 个文件${result.compressed ? '压缩并' : ''}${result.encrypted ? '加密' : ''}写入「${result.filename}」，画质无损可正常播放。`;
           $('embed-result-card').classList.remove('hidden');
-          showToast('封装成功！可直接下载或前往提取页验证', 'success');
+          showToast(`封装完成（耗时 ${result.elapsedMs} ms）`, 'success');
         } catch (err) {
           console.error(err);
           showToast(`封装失败：${err.message || '未知错误'}`, 'error');
@@ -1390,6 +1764,7 @@
         if (!scan.found) {
           $('extract-info-status').innerHTML = '<span class="text-slate-400">未发现隐藏文件</span>';
           $('extract-info-mode-row').classList.add('hidden');
+          $('extract-info-flags-row').classList.add('hidden');
           $('extract-info-payload-row').classList.add('hidden');
           $('btn-strip-video').classList.add('hidden');
           $('extract-not-found').classList.remove('hidden');
@@ -1400,8 +1775,16 @@
           ? '<span class="text-amber-300">已发现加密载荷</span>'
           : '<span class="text-emerald-300">已发现隐藏载荷</span>';
         $('extract-info-mode').textContent = scan.mode === 'mp4_uuid' ? 'MP4 uuid 原子盒' : '通用 EOF 尾部追加';
+
+        const flagTags = [];
+        if (scan.compressed) flagTags.push('Gzip 压缩');
+        if (scan.encrypted) flagTags.push('AES-256-GCM');
+        if (flagTags.length === 0) flagTags.push('无压缩 / 明文');
+        $('extract-info-flags').textContent = flagTags.join(' + ');
+
         $('extract-info-payload-size').textContent = formatBytes(scan.boxTotalSize);
         $('extract-info-mode-row').classList.remove('hidden');
+        $('extract-info-flags-row').classList.remove('hidden');
         $('extract-info-payload-row').classList.remove('hidden');
         $('btn-strip-video').classList.remove('hidden');
 
@@ -1426,13 +1809,14 @@
           $('extract-locked').classList.add('hidden');
           $('extract-unlocked').classList.remove('hidden');
 
+          const allFilesOk = res.integrityOk && res.files.every((f) => f.verified);
           const badge = $('extract-integrity-badge');
-          if (res.integrityOk) {
+          if (allFilesOk) {
             badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-            badge.innerHTML = '<i data-lucide="shield-check" class="w-3 h-3"></i> SHA-256 校验通过';
+            badge.innerHTML = '<i data-lucide="shield-check" class="w-3 h-3"></i> SHA-256 全部校验通过';
           } else {
             badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30';
-            badge.innerHTML = '<i data-lucide="shield-alert" class="w-3 h-3"></i> 哈希校验异常';
+            badge.innerHTML = '<i data-lucide="shield-alert" class="w-3 h-3"></i> 部分哈希校验异常';
           }
 
           if (res.manifest.note) {
@@ -1464,12 +1848,15 @@
         const t = (fileObj.type || '').toLowerCase();
         const n = (fileObj.name || '').toLowerCase();
         if (t.startsWith('image/')) return 'image';
+        if (t === 'application/pdf' || n.endsWith('.pdf')) return 'pdf';
+        if (t.startsWith('audio/')) return 'audio';
+        if (t.startsWith('video/')) return 'video';
         if (
           t.startsWith('text/') ||
           t.includes('json') ||
           t.includes('xml') ||
           t.includes('javascript') ||
-          /\.(txt|md|json|js|ts|py|cpp|c|h|html|css|xml|csv|log|yaml|yml|ini)$/i.test(n)
+          /\.(txt|md|json|js|ts|py|cpp|c|h|hpp|java|rs|go|html|css|xml|csv|log|yaml|yml|ini|sh|bat)$/i.test(n)
         ) {
           return 'text';
         }
@@ -1480,14 +1867,18 @@
         const listEl = $('extract-files-list');
         listEl.innerHTML = state.extractedFiles.map((f) => {
           const prevKind = isPreviewable(f);
+          const iconMap = { image: 'image', pdf: 'file-text', audio: 'music', video: 'film', text: 'file-code-2' };
           return `
             <div class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/40 transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-300 flex items-center justify-center shrink-0">
-                  <i data-lucide="${prevKind === 'image' ? 'image' : 'file-code-2'}" class="w-4 h-4"></i>
+                  <i data-lucide="${iconMap[prevKind] || 'file'}" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-medium text-slate-100 truncate">${escapeHtml(f.name)}</p>
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-xs sm:text-sm font-medium text-slate-100 truncate" title="${escapeHtml(f.path)}">${escapeHtml(f.path)}</p>
+                    ${f.verified ? '<i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400 shrink-0" title="单文件 SHA-256 校验通过"></i>' : '<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-400 shrink-0" title="单文件哈希不匹配"></i>'}
+                  </div>
                   <p class="text-[11px] text-slate-400 font-mono">${formatBytes(f.size)} ${f.sha256 ? `· ${f.sha256.slice(0, 10)}` : ''}</p>
                 </div>
               </div>
@@ -1511,23 +1902,56 @@
 
       async function openPreviewModal(fileObj) {
         const kind = isPreviewable(fileObj);
+        if (state.previewModalObjUrl) {
+          URL.revokeObjectURL(state.previewModalObjUrl);
+          state.previewModalObjUrl = null;
+        }
         state.previewModalBlob = fileObj.blob;
         state.previewModalName = fileObj.name;
-        $('preview-modal-title').textContent = fileObj.name;
+        state.previewModalText = null;
+
+        $('preview-modal-title').textContent = fileObj.path || fileObj.name;
         $('preview-modal-meta').textContent = `${formatBytes(fileObj.size)} · ${fileObj.type || 'unknown'}`;
+        $('preview-modal-copy').classList.add('hidden');
 
         const body = $('preview-modal-body');
         body.innerHTML = '';
 
         if (kind === 'image') {
-          const imgUrl = URL.createObjectURL(fileObj.blob);
+          const url = URL.createObjectURL(fileObj.blob);
+          state.previewModalObjUrl = url;
           const img = document.createElement('img');
-          img.src = imgUrl;
+          img.src = url;
           img.alt = fileObj.name;
-          img.className = 'max-w-full max-h-[55vh] mx-auto rounded-lg border border-slate-800';
+          img.className = 'max-w-full max-h-[60vh] mx-auto rounded-lg border border-slate-800';
           body.appendChild(img);
+        } else if (kind === 'pdf') {
+          const url = URL.createObjectURL(fileObj.blob);
+          state.previewModalObjUrl = url;
+          const iframe = document.createElement('iframe');
+          iframe.src = url;
+          iframe.className = 'w-full h-[60vh] rounded-lg border border-slate-800 bg-white';
+          body.appendChild(iframe);
+        } else if (kind === 'audio') {
+          const url = URL.createObjectURL(fileObj.blob);
+          state.previewModalObjUrl = url;
+          const audio = document.createElement('audio');
+          audio.src = url;
+          audio.controls = true;
+          audio.className = 'w-full my-8';
+          body.appendChild(audio);
+        } else if (kind === 'video') {
+          const url = URL.createObjectURL(fileObj.blob);
+          state.previewModalObjUrl = url;
+          const video = document.createElement('video');
+          video.src = url;
+          video.controls = true;
+          video.className = 'max-w-full max-h-[60vh] mx-auto rounded-lg bg-black';
+          body.appendChild(video);
         } else {
           const text = await fileObj.blob.slice(0, 200 * 1024).text();
+          state.previewModalText = text;
+          $('preview-modal-copy').classList.remove('hidden');
           const pre = document.createElement('pre');
           pre.className = 'text-xs font-mono text-slate-200 whitespace-pre-wrap break-words leading-relaxed';
           pre.textContent = text + (fileObj.size > 200 * 1024 ? '\n\n... (仅预览前 200 KB)' : '');
@@ -1539,6 +1963,10 @@
       }
 
       function closePreviewModal() {
+        if (state.previewModalObjUrl) {
+          URL.revokeObjectURL(state.previewModalObjUrl);
+          state.previewModalObjUrl = null;
+        }
         $('preview-modal').classList.add('hidden');
         $('preview-modal').classList.remove('flex');
       }
@@ -1563,16 +1991,18 @@
         if (!file) return;
         $('inspect-empty').classList.add('hidden');
         $('inspect-content').classList.remove('hidden');
+        $('inspect-hex-panel').classList.add('hidden');
 
         $('inspect-filename').textContent = file.name;
         $('inspect-size').textContent = `${file.size.toLocaleString()} B (${formatBytes(file.size)})`;
 
         const parsed = await parseContainerBoxes(file);
+        state.inspectBoxes = parsed.boxes;
         $('inspect-container-type').textContent = parsed.containerType;
 
         const tbody = $('inspect-boxes-tbody');
-        tbody.innerHTML = parsed.boxes.map((b) => `
-          <tr class="${b.isVault ? 'bg-emerald-500/10 text-emerald-200' : 'text-slate-300'}">
+        tbody.innerHTML = parsed.boxes.map((b, idx) => `
+          <tr data-box-idx="${idx}" class="box-row ${b.isVault ? 'bg-emerald-500/10 text-emerald-200' : 'text-slate-300'}">
             <td class="px-3.5 py-2.5 font-semibold">
               <span class="inline-flex items-center gap-1.5">
                 ${b.isVault ? '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>' : '<span class="w-2 h-2 rounded-full bg-indigo-400/70"></span>'}
@@ -1586,17 +2016,32 @@
         `).join('');
       }
 
+      async function showBoxHexDump(idx) {
+        const box = state.inspectBoxes[idx];
+        if (!box || !state.inspectFile) return;
+
+        document.querySelectorAll('#inspect-boxes-tbody tr').forEach((tr) => {
+          tr.classList.toggle('selected-row', Number(tr.dataset.boxIdx) === idx);
+        });
+
+        const len = Math.min(128, box.size);
+        const slice = new Uint8Array(await state.inspectFile.slice(box.offset, box.offset + len).arrayBuffer());
+        $('inspect-hex-title').textContent = `Box [${box.type}] @ 0x${box.offset.toString(16).toUpperCase().padStart(8, '0')} (${formatBytes(box.size)})`;
+        $('inspect-hex-body').textContent = formatHexDump(slice, box.offset);
+        $('inspect-hex-panel').classList.remove('hidden');
+      }
+
       // =========================================================================
       // DRAG & DROP HELPER
       // =========================================================================
-      function bindDropZone(zoneEl, inputEl, onFiles) {
+      function bindDropZone(zoneEl, inputEl, onFiles, isMultiDir = false) {
         zoneEl.addEventListener('click', (e) => {
-          if (e.target.closest('button') || e.target.closest('video')) return;
+          if (e.target.closest('button') || e.target.closest('video') || e.target.closest('label') || e.target.closest('input')) return;
           inputEl.click();
         });
         inputEl.addEventListener('change', () => {
           if (inputEl.files && inputEl.files.length > 0) {
-            onFiles(inputEl.files);
+            onFiles(inputEl.files, null);
           }
         });
         ['dragenter', 'dragover'].forEach((ev) => {
@@ -1613,9 +2058,13 @@
             zoneEl.classList.remove('drag-over');
           });
         });
-        zoneEl.addEventListener('drop', (e) => {
-          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-            onFiles(e.dataTransfer.files);
+        zoneEl.addEventListener('drop', async (e) => {
+          if (!e.dataTransfer) return;
+          if (isMultiDir) {
+            const entries = await collectDroppedFiles(e.dataTransfer);
+            if (entries.length > 0) onFiles(null, entries);
+          } else if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            onFiles(e.dataTransfer.files, null);
           }
         });
       }
@@ -1624,6 +2073,12 @@
       // EVENT LISTENERS INITIALIZATION
       // =========================================================================
       function init() {
+        if (!SUPPORTS_GZIP) {
+          $('chk-gzip-compress').checked = false;
+          $('chk-gzip-compress').disabled = true;
+          $('gzip-support-badge').textContent = '浏览器不支持';
+        }
+
         // Tabs
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1632,16 +2087,32 @@
         // Embed Drop Zones
         bindDropZone($('embed-video-drop'), $('embed-video-input'), (files) => {
           setEmbedVideo(files[0]);
-        });
-        bindDropZone($('embed-files-drop'), $('embed-files-input'), (files) => {
-          addEmbedFiles(files);
-          $('embed-files-input').value = '';
+        }, false);
+
+        bindDropZone($('embed-files-drop'), $('embed-files-input'), (files, entries) => {
+          if (entries) {
+            addEmbedFileEntries(entries);
+          } else {
+            addEmbedFileEntries(Array.from(files).map((f) => ({ file: f, path: f.webkitRelativePath || f.name })));
+            $('embed-files-input').value = '';
+          }
+        }, true);
+
+        // Folder Picker
+        $('btn-add-folder').addEventListener('click', () => $('embed-folder-input').click());
+        $('embed-folder-input').addEventListener('change', (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length > 0) {
+            addEmbedFileEntries(files.map((f) => ({ file: f, path: f.webkitRelativePath || f.name })));
+            showToast(`已导入文件夹内 ${files.length} 个文件`, 'success');
+          }
+          $('embed-folder-input').value = '';
         });
 
         // Extract Drop Zone
         bindDropZone($('extract-video-drop'), $('extract-video-input'), (files) => {
           loadExtractVideo(files[0]);
-        });
+        }, false);
 
         // Sample Generators
         $('btn-gen-sample-video').addEventListener('click', generateSampleVideo);
@@ -1665,13 +2136,33 @@
           if (btn) removeEmbedFile(btn.dataset.removeId);
         });
 
-        // Password visibility toggle
+        // Password Controls
+        $('embed-password').addEventListener('input', updatePasswordStrengthUI);
         $('btn-toggle-embed-pwd').addEventListener('click', () => {
           const inp = $('embed-password');
           const isPwd = inp.type === 'password';
           inp.type = isPwd ? 'text' : 'password';
           $('btn-toggle-embed-pwd').innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
           if (window.lucide) lucide.createIcons({ nodes: [$('btn-toggle-embed-pwd')] });
+        });
+        $('btn-gen-pwd').addEventListener('click', () => {
+          const pwd = generateStrongPassword(16);
+          const inp = $('embed-password');
+          inp.value = pwd;
+          inp.type = 'text';
+          $('btn-toggle-embed-pwd').innerHTML = '<i data-lucide="eye-off" class="w-4 h-4"></i>';
+          if (window.lucide) lucide.createIcons({ nodes: [$('btn-toggle-embed-pwd')] });
+          updatePasswordStrengthUI();
+          showToast('已生成 16 位随机强密码，请妥善保存', 'info');
+        });
+        $('btn-copy-pwd').addEventListener('click', async () => {
+          const pwd = $('embed-password').value;
+          if (!pwd) {
+            showToast('当前密码框为空', 'warning');
+            return;
+          }
+          const ok = await copyTextSafe(pwd);
+          showToast(ok ? '密码已复制到剪贴板' : '复制失败，请手动复制', ok ? 'success' : 'error');
         });
 
         // Run Embed
@@ -1717,7 +2208,20 @@
           }
         });
 
-        // Download All Extracted
+        // Download as ZIP Archive
+        $('btn-download-zip-extracted').addEventListener('click', async () => {
+          if (state.extractedFiles.length === 0) return;
+          try {
+            const zipBlob = await buildZipBlob(state.extractedFiles);
+            const base = (state.extractFile ? state.extractFile.name : 'extracted').replace(/\.[^.]+$/, '');
+            triggerDownload(zipBlob, `${base}_files.zip`);
+            showToast(`已打包 ${state.extractedFiles.length} 个文件为 ZIP（保留目录结构）`, 'success');
+          } catch (err) {
+            showToast(`ZIP 打包失败：${err.message}`, 'error');
+          }
+        });
+
+        // Download All Individually
         $('btn-download-all-extracted').addEventListener('click', () => {
           if (state.extractedFiles.length === 0) return;
           state.extractedFiles.forEach((f, idx) => {
@@ -1736,7 +2240,7 @@
           showToast(`已剥离 ${formatBytes(state.extractScan.boxTotalSize)} 隐藏数据，正在下载原视频`, 'success');
         });
 
-        // Inspector File Input
+        // Inspector File Input & Box Click -> Hex Dump
         $('inspect-file-input').addEventListener('change', (e) => {
           const f = e.target.files && e.target.files[0];
           if (f) {
@@ -1744,11 +2248,20 @@
             renderInspector(f);
           }
         });
+        $('inspect-boxes-tbody').addEventListener('click', (e) => {
+          const row = e.target.closest('tr[data-box-idx]');
+          if (row) showBoxHexDump(Number(row.dataset.boxIdx));
+        });
 
         // Preview Modal Controls
         $('preview-modal-close').addEventListener('click', closePreviewModal);
         $('preview-modal').addEventListener('click', (e) => {
           if (e.target === $('preview-modal')) closePreviewModal();
+        });
+        $('preview-modal-copy').addEventListener('click', async () => {
+          if (state.previewModalText === null) return;
+          const ok = await copyTextSafe(state.previewModalText);
+          showToast(ok ? '已复制文本内容' : '复制失败', ok ? 'success' : 'error');
         });
         $('preview-modal-download').addEventListener('click', () => {
           if (state.previewModalBlob) {
